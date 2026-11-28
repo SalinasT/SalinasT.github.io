@@ -51,16 +51,11 @@ router
     .route("/login")
     .post(authLimiter, authController.login);
 
-// define route for login endpoint
-router
-    .route('/login')
-    .post(authController.login);
-
 // Define route for our trips endpoint
 router
     .route('/trips')
     .get(tripsController.tripsList) // GET Method routes routeist
-    .post(authenticateJWT ,tripsController.tripsAddtrip); //POST Method Adds a Trip authenticateJWT ,
+    .post(authenticateJWT ,tripsController.tripsAddTrip); //POST Method Adds a Trip authenticateJWT ,
 
 
 // GET Method routes tripsFindByCode - requires parameter

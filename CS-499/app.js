@@ -35,6 +35,8 @@ app.set('view engine', 'hbs');
 
 app.use(logger('dev'));
 app.use(express.json());
+const mongoSanitize = require('./app_api/middleware/sanitize');
+app.use(mongoSanitize);
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));

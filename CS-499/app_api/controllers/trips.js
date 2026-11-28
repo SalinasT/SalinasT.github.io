@@ -1,100 +1,45 @@
-const mongoose = require('mongoose');
-const Trip = require('../models/travlr.js');
-const Model = mongoose.model('trips');
+// const mongoose = require('mongoose');
+// const Trip = mongoose.model('trips');
+const Trip = require('../models/travlr');
 
+const TRIP_CODE_REGEX = /^[A-Z0-9-]{3,20}$/;
 
-// GET /trips - list all the trips
-// Regardless of outcome, response must include HTML status code
-// and JSON message to the requesting client
-const tripsList = async(req, res) => {
-    const q = await Model 
-        .find({}) // No filter, return all records
-        .exec();
-
-        // Uncomment the following line to show results of query
-        // on the console
-        // console.log(q);
-
-    if (!q)
-    { // Database returned no data
-        return res
-            .status(404)
-            .json(err);
-    } else { // Return resulting trip list
-        return res
-            .status(200)
-            .json(q);
+const tripsList = async (req, res) => {
+    try {
+        const trips = await Trip.find({}).exec();
+        if (!trips) {
+            return res.status(404).json({ message: 'No trips found.' });
+        }
+        return res.status(200).json(trips);
+    } catch (err) {
+        return res.status(500).json({ message: 'Database query failed.' });
     }
 };
 
-// GET: /trips/:tripCode - lists a single trip
-// Regardless of outcome, response must include HTML status code
-// and JSON message to the requesting client
-const tripsFindByCode = async(req, res) => {
-    const q = await Model 
-        .find({'code' : req.params.tripCode }) // Return single record
-        .exec();
+// GET /api/trips/:tripCode
+const tripsFindByCode = async (req, res) => {
+    const code = String(req.params.tripCode || '').trim().toUpperCase();
 
-        // Uncomment the following line to show results of query
-        // on the console
-        // console.log(q);
+    if (!TRIP_CODE_REGEX.test(code)) {
+        return res.status(400).json({ message: 'Invalid trip code format.' });
+    }
 
-    if(!q) 
-    { // Database returned no data
-        return res
-            .status(404)
-            .json(err);
-    } else { // Return resulting trip list
-        return res
-            .status(200)
-            .json(q);
+    try {
+        const trip = await Trip.find({ code }).exec();
+        if (!trip || trip.length === 0) {
+            return res.status(404).json({ message: 'Trip not found.' });
+        }
+        return res.status(200).json(trip);
+    } catch (err) {
+        return res.status(500).json({ message: 'Database query failed.' });
     }
 };
 
-// POST: /trips - Adds a new Trip
-// Regardless of outcome, response must include HTML status code
-// and JSON message to the requesting client
-const tripsAddtrip = async(req, res) => {
-    const newTrip = new Trip({
-        code: req.body.code,
-        name: req.body.name,
-        length: req.body.length,
-        start: req.body.start,
-        resort: req.body.resort,
-        perPerson: req.body.perPerson,
-        image: req.body.image,
-        description: req.body.description
-      });
-
-    const q = await newTrip.save();
-
-      if(!q)
-      { // Database returned no data
-        return res
-            .status(400)
-            .json(err);
-      } else { // Return new trip
-        return res
-            .status(201)
-            .json(q);
-      }
-      // Uncomment the following line to show results of operation
-      // on console
-      // console.log(q);
-};
-
-// PUT: /trips/:tripCode - Adds a new Trip
-// Regardless of outcome, response must include HTML status code
-// and JSON message to the requesting client
-const tripsUpdateTrip = async(req, res) => {
-    // Uncomment for debugging
-    console.log(req.params);
-    console.log(req.body);
-
-    const q = await Model
-    .findOneAndUpdate(
-        { 'code' : req.params.tripCode },
-        {
+// POST /api/trips
+const tripsAddTrip = async (req, res) => {
+    try {
+        
+        const newTrip = new Trip({
             code: req.body.code,
             name: req.body.name,
             length: req.body.length,
@@ -103,27 +48,60 @@ const tripsUpdateTrip = async(req, res) => {
             perPerson: req.body.perPerson,
             image: req.body.image,
             description: req.body.description
+        });
+
+        const savedTrip = await newTrip.save();
+        return res.status(201).json(savedTrip);
+    } catch (err) {
+        if (err.name === 'ValidationError' || err.name === 'StrictModeError') {
+            return res.status(400).json({ message: err.message });
         }
-    )
-    .exec();
-    if(!q)
-    { // Database returned no data
-        return res
-        .status(400)
-        .json(err);
-    } else { // Return resulting updated trip
-        return res
-        .status(201)
-        .json(q);
-    } 
-        // Uncomment the following line to show results ofoperation
-        // on the console
-        // console.log(q);
+        if (err.code === 11000) {
+            return res.status(409).json({ message: 'A trip with that code already exists.' });
+        }
+        return res.status(500).json({ message: 'Failed to create trip.' });
+    }
+};
+
+// PUT /api/trips/:tripCode
+const tripsUpdateTrip = async (req, res) => {
+    const code = String(req.params.tripCode || '').trim().toUpperCase();
+
+    if (!TRIP_CODE_REGEX.test(code)) {
+        return res.status(400).json({ message: 'Invalid trip code format.' });
+    }
+
+    try {
+        const updatedTrip = await Trip.findOneAndUpdate(
+            { code },
+            {
+                code: req.body.code,
+                name: req.body.name,
+                length: req.body.length,
+                start: req.body.start,
+                resort: req.body.resort,
+                perPerson: req.body.perPerson,
+                image: req.body.image,
+                description: req.body.description
+            },
+            { new: true, runValidators: true } 
+        ).exec();
+
+        if (!updatedTrip) {
+            return res.status(404).json({ message: 'Trip not found.' });
+        }
+        return res.status(200).json(updatedTrip);
+    } catch (err) {
+        if (err.name === 'ValidationError' || err.name === 'StrictModeError') {
+            return res.status(400).json({ message: err.message });
+        }
+        return res.status(500).json({ message: 'Failed to update trip.' });
+    }
 };
 
 module.exports = {
     tripsList,
     tripsFindByCode,
-    tripsAddtrip,
+    tripsAddTrip,
     tripsUpdateTrip
 };
