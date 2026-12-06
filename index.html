@@ -12,10 +12,11 @@
             max-width: 900px;
             padding: 40px 20px;
             color: #333;
+            background-color: #f4f7f9;
         }
         header {
             text-align: center;
-            border-bottom: 2px solid #eaeaea;
+            border-bottom: 2px solid #dce3e8;
             padding-bottom: 30px;
             margin-bottom: 40px;
         }
@@ -28,8 +29,47 @@
             font-weight: 400;
             margin-top: 0;
         }
+        h3 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        h4 {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+        }
         main {
-            padding: 20px 0;
+            padding: 10px 0;
+        }
+        section {
+            margin-bottom: 36px;
+        }
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 24px 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        }
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 10px;
+        }
+        li:last-child {
+            margin-bottom: 0;
+        }
+        code {
+            background-color: #eef2f5;
+            color: #2c3e50;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            font-size: 0.9em;
         }
     </style>
 </head>
@@ -41,11 +81,41 @@
     </header>
 
     <main>
-        <section id="about">
+        <section id="about" class="card">
             <h3>Software Engineering ePortfolio</h3>
             <p>Welcome to my professional ePortfolio. Below are the artifacts that demonstrate my skills in software engineering, CI/CD pipeline automation, and full-stack development.</p>
         </section>
-        
+
+        <section id="enhancements">
+            <h3>Travlr Getaways Enhancements</h3>
+
+            <article class="card">
+                <h4>Software Design and Engineering</h4>
+                <ul>
+                    <li><strong>Backend Architecture &amp; Reliability:</strong> Corrected Express middleware ordering, resolved asynchronous JWT race conditions, and added structured <code>try/catch</code> error handling to the registration controller.</li>
+                    <li><strong>Angular SPA Modernization:</strong> Refactored Angular authentication and data services to use Promises via <code>firstValueFrom</code> and transitioned to standalone routing.</li>
+                    <li><strong>Access Control &amp; UI Validation:</strong> Implemented a functional <code>authGuard</code>, a class-based <code>JwtInterceptor</code> configured with <code>withInterceptorsFromDi()</code>, and Bootstrap validation on the login component.</li>
+                </ul>
+            </article>
+
+            <article class="card">
+                <h4>Algorithms and Data Structures</h4>
+                <ul>
+                    <li><strong>Sliding Window Log Rate Limiter:</strong> Built and integrated a custom Sliding Window Log rate-limiting algorithm in the Express backend (<code>index.js</code>) to throttle abusive traffic and mitigate brute-force attacks.</li>
+                    <li><strong>Cryptographic Work-Factor Tuning:</strong> Upgraded PBKDF2 password hashing to 210,000 iterations to increase computational resistance against offline cracking.</li>
+                    <li><strong>Constant-Time Verification:</strong> Replaced standard hash equality checks with <code>crypto.timingSafeEqual</code> to eliminate timing side-channel vulnerabilities during authentication.</li>
+                </ul>
+            </article>
+
+            <article class="card">
+                <h4>Databases</h4>
+                <ul>
+                    <li><strong>Resilient Connection Management:</strong> Hardened MongoDB connectivity in <code>db.js</code> with connection pooling, exponential backoff retry logic, graceful asynchronous shutdown, and URI credential masking.</li>
+                    <li><strong>Strict Schema Enforcement:</strong> Updated Mongoose schemas (<code>travlr.js</code>) with <code>strict: 'throw'</code> and automatic <code>timestamps</code>, and standardized seed data types in <code>trips.json</code>.</li>
+                    <li><strong>NoSQL Injection Defense:</strong> Added multi-layered input protection using Mongoose <code>sanitizeFilter</code>, custom <code>mongoSanitize</code> Express middleware, and allowlisted controller fields with <code>runValidators: true</code> enforced on updates.</li>
+                </ul>
+            </article>
+        </section>
     </main>
 
 </body>
